@@ -88,7 +88,9 @@ async function fetchNextSolution() {
         for (let j = 0; j < project.value!.width; j++) {
           const cellVal = model.eval(board[i]![j]!).toString() === 'true';
           rowRes.push(cellVal);
-          block.push(cellVal ? Not(board[i]![j]!) : board[i]![j]!);
+          block.push(cellVal
+            ? Not(board[i]![j]!)
+            : board[i]![j]!);
         }
         grid.push(rowRes);
       }
@@ -125,7 +127,9 @@ async function runSolver() {
 
   displayIndex.value = Math.max(0, solutions.value.length - 2);
   timeUsed.value = Math.round(performance.now() - solveStartTime) / 1000;
-  status.value = solutions.value.length > 0 ? 'has-solution' : 'no-solution';
+  status.value = solutions.value.length > 0
+    ? 'has-solution'
+    : 'no-solution';
 }
 
 async function handleNextClick() {
@@ -163,7 +167,7 @@ async function handleNextClick() {
     <template v-else>
       <ProjectInfo :project @reset="resetProject" />
 
-      <div class="flex flex-col items-center justify-center gap-4 mt-8">
+      <div class="mt-8 flex flex-col items-center justify-center gap-4">
         <UButton
           v-if="status === 'idle' || status === 'init-solving'"
           :loading="status === 'init-solving'"
@@ -199,32 +203,52 @@ async function handleNextClick() {
 
       <UEmpty
         v-if="status === 'no-solution'"
-        class="w-100 mx-auto"
+        class="mx-auto w-100"
         title="当前约束条件下没有找到解"
         icon="lucide:ghost"
         size="xl"
       />
 
-      <div v-if="status === 'has-solution' && solutions.length > 0" class="space-y-6">
-        <div class="space-y-4 flex flex-col items-center">
-          <UCard :ui="{ header: 'font-semibold' }" class="w-full lg:w-auto lg:max-w-fit">
+      <div
+        v-if="status === 'has-solution' && solutions.length > 0" class="
+          space-y-6
+        "
+      >
+        <div class="flex flex-col items-center space-y-4">
+          <UCard
+            :ui="{ header: 'font-semibold' }" class="
+              w-full
+              lg:w-auto lg:max-w-fit
+            "
+          >
             <template #header>
               {{ solutions.length === 1 ? '唯一的解' : `解 #${displayIndex + 1}` }}
             </template>
             <div class="flex justify-center">
               <div
-                class="grid gap-0.5 bg-gray-200 dark:bg-gray-800 p-0.5 rounded"
+                class="
+                  grid gap-0.5 rounded-sm bg-gray-200 p-0.5
+                  dark:bg-gray-800
+                "
                 :style="{ gridTemplateColumns: `repeat(${project?.width || 5}, minmax(0, 1fr))` }"
               >
                 <template v-for="(row, r) in solutions[displayIndex]" :key="r">
                   <div
                     v-for="(cell, c) in row"
                     :key="`${r}-${c}`"
-                    class="w-10 h-10 flex items-center justify-center transition-all"
+                    class="
+                      flex size-10 items-center justify-center transition-all
+                    "
                     :class="[
                       cell
-                        ? 'bg-primary-500 dark:bg-primary-400'
-                        : 'bg-white dark:bg-gray-800',
+                        ? `
+                          bg-primary-500
+                          dark:bg-primary-400
+                        `
+                        : `
+                          bg-white
+                          dark:bg-gray-800
+                        `,
                     ]"
                   />
                 </template>

@@ -21,7 +21,7 @@ watch(uploadedFile, async (file) => {
   <div class="space-y-4">
     <UFileUpload
       v-model="uploadedFile"
-      class="max-w-2xl mx-auto min-h-64"
+      class="mx-auto min-h-64 max-w-2xl"
       accept=".lbc"
       label="选择或拖拽文件到此处"
       description="支持 .lbc 格式文件"
@@ -29,10 +29,15 @@ watch(uploadedFile, async (file) => {
       :loading="isLoading"
     />
 
-    <p class="text-center text-sm text-gray-500 dark:text-gray-400">
+    <p
+      class="
+        text-center text-sm text-gray-500
+        dark:text-gray-400
+      "
+    >
       或使用
       <UButton
-        class="p-0 cursor-pointer"
+        class="cursor-pointer p-0"
         variant="link"
         @click="loadDefaultProject"
       >

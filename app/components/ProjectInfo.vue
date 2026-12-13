@@ -23,7 +23,7 @@ function toggleCell(row: number, col: number) {
 function handleClearGrid() {
   grid.value = Array.from(
     { length: project.height },
-    () => Array.from({ length: project.width }, () => false),
+    () => Array.from({ length: project.width }).fill(false),
   );
 }
 </script>
@@ -31,17 +31,22 @@ function handleClearGrid() {
 <template>
   <UCard>
     <template #header>
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div class="flex-1 min-w-0">
+      <div
+        class="
+          flex flex-col justify-between gap-4
+          md:flex-row md:items-center
+        "
+      >
+        <div class="min-w-0 flex-1">
           <h2 class="text-lg font-bold">
             {{ interactive ? '点击格子，完成作答' : '问题描述' }}
           </h2>
-          <p class="text-sm text-gray-500 mt-1">
+          <p class="mt-1 text-sm text-gray-500">
             选中至少一行、列或对角线上的所有格子，并满足 {{ project.width }}×{{ project.height }} 网格约束
           </p>
         </div>
 
-        <div class="flex gap-2 shrink-0">
+        <div class="flex shrink-0 gap-2">
           <UButton
             v-if="interactive"
             color="neutral"
@@ -72,13 +77,27 @@ function handleClearGrid() {
           <div
             v-for="(desc, c) in row"
             :key="`${r}-${c}`"
-            class="p-4 border-2 border-gray-200 dark:border-gray-700 rounded-lg dark:bg-gray-900 flex items-center justify-center text-center min-h-28 transition-colors text-sm"
+            class="
+              flex min-h-28 items-center justify-center rounded-lg border-2
+              border-gray-200 p-4 text-center text-sm transition-colors
+              dark:border-gray-700 dark:bg-gray-900
+            "
             :class="[
               interactive
-                ? 'cursor-pointer hover:border-primary-400 dark:hover:border-primary-600'
-                : 'hover:border-primary-400 dark:hover:border-primary-600',
+                ? `
+                  cursor-pointer
+                  hover:border-primary-400
+                  dark:hover:border-primary-600
+                `
+                : `
+                  hover:border-primary-400
+                  dark:hover:border-primary-600
+                `,
               grid && interactive && grid[r]![c]
-                ? 'bg-primary-400 dark:bg-primary-400 text-white dark:text-white'
+                ? `
+                  bg-primary-400 text-white
+                  dark:bg-primary-400 dark:text-white
+                `
                 : '',
             ]"
             @click="toggleCell(r, c)"

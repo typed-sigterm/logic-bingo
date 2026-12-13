@@ -32,7 +32,11 @@ const HeaderItems: NavigationMenuItem[] = [
       </template>
 
       <template #body>
-        <UNavigationMenu :items="HeaderItems" orientation="vertical" class="-mx-2.5 text-center" />
+        <UNavigationMenu
+          :items="HeaderItems" orientation="vertical" class="
+            -mx-2.5 text-center
+          "
+        />
       </template>
     </UHeader>
 
@@ -41,9 +45,9 @@ const HeaderItems: NavigationMenuItem[] = [
     </UMain>
 
     <UFooter>
-      <p class="text-muted text-sm">
+      <p class="text-sm text-muted">
         Copyright © 2026-present
-        <ULink href="https://typed-sigterm.me/?logic-bingo.by-ts.top&utm_medium=footer" target="_blank">
+        <ULink href="https://typed-sigterm.me/?utm_source=logic-bingo.by-ts.top&utm_medium=footer" target="_blank">
           Typed SIGTERM
         </ULink>
       </p>

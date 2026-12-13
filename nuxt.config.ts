@@ -1,11 +1,11 @@
-import { copyFile, readFile } from 'node:fs/promises';
+import { copyFile, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { defineEventHandler } from 'h3';
 import viteArrayBuffer from 'vite-plugin-arraybuffer';
 import z3 from 'z3-solver/package.json';
 
 export default defineNuxtConfig({
-  compatibilityDate: '2026-01-05',
+  compatibilityDate: '2026-12-13',
 
   modules: [
     '@nuxt/ui',
@@ -21,9 +21,6 @@ export default defineNuxtConfig({
       script: [
         { src: '/z3-built.js' },
       ],
-      noscript: [
-        { innerHTML: 'Please enable JavaScript to view this website.' },
-      ],
     },
   },
 
@@ -32,7 +29,7 @@ export default defineNuxtConfig({
   css: ['~/app.css'],
 
   routeRules: {
-    '**': {
+    '/**': {
       headers: {
         // to enable SharedArrayBuffer
         'Cross-Origin-Embedder-Policy': 'require-corp',
@@ -40,23 +37,36 @@ export default defineNuxtConfig({
       },
     },
     '/': {
-      redirect: '/solve',
+      redirect: { to: '/solve', statusCode: 302 },
     },
     '/z3-built.wasm': {
-      redirect: `https://registry.npmmirror.com/z3-solver/${z3.version}/files/build/z3-built.wasm`,
+      // to speed up the loading of the 30MB+ WASM binary
+      // also, the WASM binary exceeds the Workers static asset size limit
+      redirect: {
+        to: `https://registry.npmmirror.com/z3-solver/${z3.version}/files/build/z3-built.wasm`,
+        statusCode: 302,
+      },
     },
-  },
-
-  devServer: {
-    port: 9308,
   },
 
   hooks: {
     'nitro:build:public-assets': async (nitro) => {
-      copyFile(
-        path.resolve(import.meta.dirname, 'node_modules/z3-solver/build/z3-built.js'),
-        path.resolve(nitro.options.output.publicDir, 'z3-built.js'),
+      const { output, routeRules } = nitro.options;
+      // https://github.com/nitrojs/nitro/issues/5290
+      const redirects = Object.entries(routeRules).flatMap(([route, rule]) =>
+        rule.redirect
+          ? [`${route} ${rule.redirect.to} ${rule.redirect.statusCode}`]
+          : [],
       );
+
+      await Promise.all([
+        copyFile(
+          // https://github.com/nitrojs/nitro/issues/5288
+          path.resolve(import.meta.dirname, 'node_modules/z3-solver/build/z3-built.js'),
+          path.resolve(output.publicDir, 'z3-built.js'),
+        ),
+        writeFile(path.resolve(output.publicDir, '_redirects'), `${redirects.join('\n')}\n`),
+      ]);
     },
   },
 
@@ -67,20 +77,41 @@ export default defineNuxtConfig({
   },
 
   nitro: {
-    preset: 'netlify',
+    preset: 'cloudflare_module',
+    static: true,
     devHandlers: [
-      { // https://github.com/nitrojs/nitro/issues/2749
+      {
         route: '/z3-built.js',
         handler: defineEventHandler(async (ev) => {
           const id = path.resolve(import.meta.dirname, 'node_modules/z3-solver/build/z3-built.js');
           ev.respondWith(
             new Response(await readFile(id), {
-              headers: { 'Content-Type': 'application/javascript' },
+              headers: {
+                'Content-Type': 'application/javascript',
+                'Cross-Origin-Embedder-Policy': 'require-corp',
+                'Cross-Origin-Opener-Policy': 'same-origin',
+              },
             }),
           );
         }),
       },
     ],
+    cloudflare: {
+      deployConfig: true,
+      wrangler: {
+        name: 'logic-bingo',
+        workers_dev: true,
+        preview_urls: true,
+        assets: {
+          // https://github.com/nitrojs/nitro/issues/5289
+          not_found_handling: 'single-page-application',
+        },
+        route: {
+          pattern: 'logic-bingo.by-ts.top',
+          custom_domain: true,
+        },
+      },
+    },
   },
 
   fonts: {
@@ -95,5 +126,6 @@ export default defineNuxtConfig({
     clientBundle: {
       scan: true,
     },
+    provider: 'none',
   },
 });

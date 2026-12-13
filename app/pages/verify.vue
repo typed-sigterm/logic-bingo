@@ -19,7 +19,7 @@ const userGrid = refManualReset<boolean[][]>(() => {
   if (project.value) {
     return Array.from(
       { length: project.value.height },
-      () => Array.from({ length: project.value!.width }, () => false),
+      () => Array.from({ length: project.value!.width }).fill(false),
     );
   }
   return [];

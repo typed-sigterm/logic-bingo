@@ -1,6 +1,6 @@
 <template>
   <UEmpty
-    class="w-100 m-auto"
+    class="m-auto w-100"
     title="Work In Progress"
     description="等待社区贡献中……"
     icon="lucide:flask-conical"
